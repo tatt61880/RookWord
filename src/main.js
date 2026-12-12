@@ -19,8 +19,7 @@
 
   function element(name, attributes = {}, text) {
     const node = document.createElementNS(SVG_NS, name);
-    for (const [key, value] of Object.entries(attributes))
-      node.setAttribute(key, value);
+    for (const [key, value] of Object.entries(attributes)) node.setAttribute(key, value);
     if (text !== undefined) node.textContent = text;
     return node;
   }
@@ -32,25 +31,14 @@
 
   function drawBoard() {
     svg.replaceChildren();
-    svg.appendChild(
-      element('title', { id: 'board-title' }, '五十音表と文字の移動経路')
-    );
-    svg.appendChild(
-      element(
-        'desc',
-        { id: 'board-description' },
-        `${resultInfo.textContent}。${distInfo.textContent}`
-      )
-    );
-    svg.appendChild(
-      element('rect', { width: 480, height: 240, fill: '#f8faff' })
-    );
+    svg.appendChild(element('title', { id: 'board-title' }, '五十音表と文字の移動経路'));
+    svg.appendChild(element('desc', { id: 'board-description' }, `${resultInfo.textContent}。${distInfo.textContent}`));
+    svg.appendChild(element('rect', { width: 480, height: 240, fill: '#f8faff' }));
     app.charTable.forEach((column, col) => {
       Array.from(column).forEach((char, row) => {
         if (char === '　') return;
         const isOther = char === '他';
-        if (isOther ? current.unknown.length === 0 : current.removed.has(char))
-          return;
+        if (isOther ? current.unknown.length === 0 : current.removed.has(char)) return;
         const { x, y } = coords(isOther ? null : { x: 10 - col, y: row });
         svg.appendChild(
           element('rect', {
@@ -61,7 +49,7 @@
             fill: isOther ? '#e0e9ff' : '#ffffff',
             stroke: '#333333',
             'stroke-width': 1.5,
-          })
+          }),
         );
         svg.appendChild(
           element(
@@ -76,8 +64,8 @@
               'text-anchor': 'middle',
               fill: '#222222',
             },
-            char
-          )
+            char,
+          ),
         );
       });
     });
@@ -100,20 +88,17 @@
       if (index === 0) return;
       const from = coords(current.tokens[index - 1].position);
       const edgeKey = `${from.x},${from.y}:${pointKey}`;
-      if (seenEdges.has(edgeKey) || (from.x === to.x && from.y === to.y))
-        return;
+      if (seenEdges.has(edgeKey) || (from.x === to.x && from.y === to.y)) return;
       seenEdges.add(edgeKey);
       if (options.arc) {
         const radius = 3 * Math.hypot(to.x - from.x, to.y - from.y);
         paths.appendChild(
           element('path', {
             d: `M ${from.x} ${from.y} A ${radius} ${radius} 0 0 0 ${to.x} ${to.y}`,
-          })
+          }),
         );
       } else {
-        paths.appendChild(
-          element('line', { x1: from.x, y1: from.y, x2: to.x, y2: to.y })
-        );
+        paths.appendChild(element('line', { x1: from.x, y1: from.y, x2: to.x, y2: to.y }));
       }
     });
     svg.append(paths, points);
@@ -129,7 +114,7 @@
             fill: color,
             stroke: '#2857aa',
             'stroke-width': 2,
-          })
+          }),
         );
       }
     }
@@ -185,21 +170,17 @@
     if (count === 0) {
       normalizedText.textContent = '—';
     } else {
-      const characters = current.tokens
-        .map((token) => (token.position ? token.normalized : '他'))
-        .join('');
+      const characters = current.tokens.map((token) => (token.position ? token.normalized : '他')).join('');
       normalizedText.textContent = shortText(characters);
     }
     const details = [];
     if (current.unknown.length) {
-      const chars = [
-        ...new Set(current.unknown.map((token) => displayChar(token.source))),
-      ];
+      const chars = [...new Set(current.unknown.map((token) => displayChar(token.source)))];
       details.push(
         `「他」として扱う文字: ${chars
           .slice(0, 10)
           .map((char) => `「${char}」`)
-          .join('、')}${chars.length > 10 ? ' ほか' : ''}`
+          .join('、')}${chars.length > 10 ? ' ほか' : ''}`,
       );
     }
     if (current.firstRookFailure !== null) {
@@ -208,11 +189,9 @@
       const to = current.tokens[i];
       const same = from.normalized === to.normalized;
       details.push(
-        `ルークでは動けない箇所: ${i}→${i + 1}文字目「${displayChar(
-          from.source
-        )}→${displayChar(to.source)}」${
+        `ルークでは動けない箇所: ${i}→${i + 1}文字目「${displayChar(from.source)}→${displayChar(to.source)}」${
           same ? '（同じ位置を許容しない設定）' : '（縦・横の両方が変わります）'
-        }`
+        }`,
       );
     }
     if (count > 1 && current.matches.length > 1) {
@@ -220,14 +199,13 @@
         `ほかに成立: ${current.matches
           .slice(1)
           .map((piece) => `${piece.symbol} ${piece.name}`)
-          .join('、')}`
+          .join('、')}`,
       );
     }
     detailInfo.textContent = details.join('\n');
     document.getElementById('clear-text').disabled = input.value.length === 0;
     saveButton.disabled = count === 0;
-    document.getElementById('endpoint-legend').hidden =
-      !options.diamond || count === 0;
+    document.getElementById('endpoint-legend').hidden = !options.diamond || count === 0;
     drawBoard();
   }
 
@@ -244,12 +222,7 @@
 
   async function copyUrl() {
     flushUpdate();
-    const url = app.createShareUrl(
-      window.location.href,
-      input.value,
-      options,
-      removedInput.value
-    );
+    const url = app.createShareUrl(window.location.href, input.value, options, removedInput.value);
     const field = document.getElementById('share-url');
     field.value = url;
     try {
@@ -259,8 +232,7 @@
       shareField.hidden = false;
       field.focus();
       field.select();
-      feedback.textContent =
-        'コピーできない場合は、下のURLを選択してコピーしてください。';
+      feedback.textContent = 'コピーできない場合は、下のURLを選択してコピーしてください。';
     }
   }
 
@@ -269,15 +241,11 @@
     if (current.tokens.length === 0) return;
     saveButton.disabled = true;
     // Snapshot all labels before awaiting image loading.
-    const labels = [
-      shortText(input.value.replace(/\s+/gu, ' '), 24),
-      resultInfo.textContent,
-      distInfo.textContent,
-    ];
+    const labels = [shortText(input.value.replace(/\s+/gu, ' '), 24), resultInfo.textContent, distInfo.textContent];
     const imageUrl = URL.createObjectURL(
       new Blob([new XMLSerializer().serializeToString(svg)], {
         type: 'image/svg+xml;charset=utf-8',
-      })
+      }),
     );
     try {
       const image = new Image();
@@ -299,9 +267,7 @@
       context.fillText(labels[1], 240, 315, 450);
       context.font = '14px sans-serif';
       context.fillText(labels[2], 240, 341, 450);
-      const blob = await new Promise((resolve) =>
-        canvas.toBlob(resolve, 'image/png')
-      );
+      const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
       if (!blob) throw new Error('Image conversion failed');
       const url = URL.createObjectURL(blob);
       const link = document.createElement('a');
@@ -313,8 +279,7 @@
       setTimeout(() => URL.revokeObjectURL(url), 60000);
       feedback.textContent = 'PNG画像を作成しました。';
     } catch {
-      feedback.textContent =
-        '画像を保存できませんでした。もう一度お試しください。';
+      feedback.textContent = '画像を保存できませんでした。もう一度お試しください。';
     } finally {
       URL.revokeObjectURL(imageUrl);
       saveButton.disabled = current.tokens.length === 0;
@@ -325,8 +290,7 @@
   input.value = query.text || '';
   removedInput.value = query.removed || '';
   for (const name of Object.keys(options)) {
-    if (query[name] === '0' || query[name] === '1')
-      options[name] = query[name] === '1';
+    if (query[name] === '0' || query[name] === '1') options[name] = query[name] === '1';
     const checkbox = document.getElementById(`options-${name}`);
     checkbox.checked = options[name];
     checkbox.addEventListener('change', () => {
@@ -352,8 +316,7 @@
   });
   document.getElementById('reset-options').addEventListener('click', () => {
     Object.assign(options, app.defaultOptions);
-    for (const name of Object.keys(options))
-      document.getElementById(`options-${name}`).checked = options[name];
+    for (const name of Object.keys(options)) document.getElementById(`options-${name}`).checked = options[name];
     removedInput.value = '';
     flushUpdate();
   });

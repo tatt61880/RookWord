@@ -37,31 +37,21 @@
       if (char !== '　' && char !== '他') positions.set(char, { x: 10 - x, y });
     });
   });
-  const segmenter =
-    typeof Intl.Segmenter === 'function'
-      ? new Intl.Segmenter('ja', { granularity: 'grapheme' })
-      : null;
+  const segmenter = typeof Intl.Segmenter === 'function' ? new Intl.Segmenter('ja', { granularity: 'grapheme' }) : null;
 
   function splitCharacters(text) {
-    if (segmenter)
-      return Array.from(segmenter.segment(text), (part) => part.segment);
-    return (
-      text.normalize('NFC').match(/[\s\S][\u3099\u309a\uff9e\uff9f]*/gu) || []
-    );
+    if (segmenter) return Array.from(segmenter.segment(text), (part) => part.segment);
+    return text.normalize('NFC').match(/[\s\S][\u3099\u309a\uff9e\uff9f]*/gu) || [];
   }
 
   function normalizeKana(source, options) {
     let char = source.normalize('NFC');
     if (options.katakana) {
       // Limit compatibility normalization to half-width kana.
-      char = char.replace(/[\uff66-\uff9f]+/gu, (part) =>
-        part.normalize('NFKC')
-      );
+      char = char.replace(/[\uff66-\uff9f]+/gu, (part) => part.normalize('NFKC'));
       char = Array.from(char.normalize('NFD'), (letter) => {
         const code = letter.codePointAt(0);
-        return code >= 0x30a1 && code <= 0x30f6
-          ? String.fromCodePoint(code - 0x60)
-          : letter;
+        return code >= 0x30a1 && code <= 0x30f6 ? String.fromCodePoint(code - 0x60) : letter;
       })
         .join('')
         .normalize('NFC');
@@ -74,8 +64,7 @@
     }
     if (options.small) {
       const index = 'ぁぃぅぇぉっゃゅょゎゕゖ'.indexOf(char);
-      if (char.length === 1 && index !== -1)
-        char = 'あいうえおつやゆよわかけ'[index];
+      if (char.length === 1 && index !== -1) char = 'あいうえおつやゆよわかけ'[index];
     }
     return char;
   }
@@ -117,25 +106,16 @@
     const sorted = Array.from(terms).sort((a, b) => a[0] - b[0]);
     if (sorted.length === 0) return '0';
     const exact = sorted
-      .map(([root, coefficient]) =>
-        root === 1
-          ? String(coefficient)
-          : `${coefficient === 1 ? '' : coefficient}√${root}`
-      )
+      .map(([root, coefficient]) => (root === 1 ? String(coefficient) : `${coefficient === 1 ? '' : coefficient}√${root}`))
       .join(' + ');
     if (sorted.every(([root]) => root === 1)) return exact;
-    const sum = sorted.reduce(
-      (total, [root, coefficient]) => total + coefficient * Math.sqrt(root),
-      0
-    );
+    const sum = sorted.reduce((total, [root, coefficient]) => total + coefficient * Math.sqrt(root), 0);
     return `${exact} ≒ ${Math.round(sum * 1000) / 1000}`;
   }
 
   function analyze(text, settings = {}, removedText = '') {
     const options = { ...defaultOptions, ...settings };
-    const removed = new Set(
-      splitCharacters(removedText).map((char) => normalizeKana(char, options))
-    );
+    const removed = new Set(splitCharacters(removedText).map((char) => normalizeKana(char, options)));
     const tokens = [];
     const matches = new Set(pieces.map((piece) => piece.id));
     const terms = new Map();
@@ -146,24 +126,16 @@
       if (options.ignoreSpace && /^\s+$/u.test(source)) continue;
       let normalized = normalizeKana(source, options);
       if (options.choonpu && normalized === 'ー' && previous?.position) {
-        normalized =
-          previous.normalized === 'ん'
-            ? 'ん'
-            : 'あいうえお'[previous.position.y];
+        normalized = previous.normalized === 'ん' ? 'ん' : 'あいうえお'[previous.position.y];
       }
-      const position = removed.has(normalized)
-        ? null
-        : positions.get(normalized) || null;
+      const position = removed.has(normalized) ? null : positions.get(normalized) || null;
       const token = { source, normalized, position };
       if (!position) matches.clear();
       if (position && previous?.position) {
         for (const piece of pieces) {
-          if (
-            !allowsMove(piece.id, previous.position, position, options.samePos)
-          ) {
+          if (!allowsMove(piece.id, previous.position, position, options.samePos)) {
             matches.delete(piece.id);
-            if (piece.id === 'rook' && firstRookFailure === null)
-              firstRookFailure = tokens.length;
+            if (piece.id === 'rook' && firstRookFailure === null) firstRookFailure = tokens.length;
           }
         }
         addDistance(terms, previous.position, position);
@@ -177,10 +149,7 @@
       tokens,
       unknown,
       firstRookFailure,
-      matches:
-        tokens.length === 0
-          ? []
-          : pieces.filter((piece) => matches.has(piece.id)),
+      matches: tokens.length === 0 ? [] : pieces.filter((piece) => matches.has(piece.id)),
       distance: unknown.length > 0 ? null : distanceExpression(terms),
       removed,
     };
@@ -193,7 +162,6 @@
     normalizeKana,
     splitCharacters,
   };
-  if (typeof window !== 'undefined')
-    window.app = Object.assign(window.app || {}, api);
+  if (typeof window !== 'undefined') window.app = Object.assign(window.app || {}, api);
   if (typeof module !== 'undefined') module.exports = api;
 })();
