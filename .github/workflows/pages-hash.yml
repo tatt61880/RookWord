@@ -28,6 +28,9 @@ jobs:
         with:
           node-version: '24'
 
+      - name: Run tests
+        run: npm test
+
       # 配信用に dist を作る（ソースはそのまま）
       - name: Prepare dist
         run: |
