@@ -16,6 +16,7 @@
   const otherPosition = { x: 0.5, y: 2.5 };
   let current;
   let frame = null;
+  let revision = 0;
 
   function element(name, attributes = {}, text) {
     const node = document.createElementNS(SVG_NS, name);
@@ -133,6 +134,7 @@
   }
 
   function update() {
+    revision++;
     frame = null;
     shareField.hidden = true;
     feedback.textContent = '';
@@ -210,6 +212,7 @@
   }
 
   function scheduleUpdate(event) {
+    revision++;
     if (event.isComposing) return;
     if (frame !== null) cancelAnimationFrame(frame);
     frame = requestAnimationFrame(update);
@@ -222,13 +225,15 @@
 
   async function copyUrl() {
     flushUpdate();
+    const request = revision;
     const url = app.createShareUrl(window.location.href, input.value, options, removedInput.value);
     const field = document.getElementById('share-url');
     field.value = url;
     try {
       await navigator.clipboard.writeText(url);
-      feedback.textContent = '共有URLをコピーしました。';
+      if (request === revision) feedback.textContent = '共有URLをコピーしました。';
     } catch {
+      if (request !== revision) return;
       shareField.hidden = false;
       field.focus();
       field.select();
@@ -239,6 +244,7 @@
   async function saveImage() {
     flushUpdate();
     if (current.tokens.length === 0) return;
+    const request = revision;
     saveButton.disabled = true;
     // Snapshot all labels before awaiting image loading.
     const labels = [shortText(input.value.replace(/\s+/gu, ' '), 24), resultInfo.textContent, distInfo.textContent];
@@ -277,9 +283,9 @@
       link.click();
       link.remove();
       setTimeout(() => URL.revokeObjectURL(url), 60000);
-      feedback.textContent = 'PNG画像を作成しました。';
+      if (request === revision) feedback.textContent = 'PNG画像を作成しました。';
     } catch {
-      feedback.textContent = '画像を保存できませんでした。もう一度お試しください。';
+      if (request === revision) feedback.textContent = '画像を保存できませんでした。もう一度お試しください。';
     } finally {
       URL.revokeObjectURL(imageUrl);
       saveButton.disabled = current.tokens.length === 0;
