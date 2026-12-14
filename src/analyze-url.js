@@ -7,7 +7,8 @@
   }
 
   function createShareUrl(base, text, options, removed) {
-    const url = new URL(base);
+    const source = new URL(base);
+    const url = source.protocol === 'file:' ? new URL('https://tatt61880.github.io/RookWord/') : source;
     url.search = '';
     url.hash = '';
     url.searchParams.set('text', text);

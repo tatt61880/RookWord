@@ -125,3 +125,9 @@ test('share URL restores exact text, all options and exclusions', () => {
   assert.equal(new URL(url).hash, '');
   assert.equal(parsed.stale, undefined);
 });
+
+test('ローカルファイルからの共有にファイルパスを含めない', () => {
+  const url = new URL(createShareUrl('file:///C:/private/index.html', 'るーく', {}, 'ん'));
+  assert.equal(url.origin + url.pathname, 'https://tatt61880.github.io/RookWord/');
+  assert.deepEqual(getQueryParams(url.search), { text: 'るーく', removed: 'ん' });
+});
