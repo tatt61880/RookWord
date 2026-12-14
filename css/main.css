@@ -164,6 +164,10 @@ a:focus-visible {
   min-width: 140px;
 }
 
+#kana-candidates {
+  margin-top: 6px;
+}
+
 #copy-url {
   font-weight: bold;
   background-color: #d5e1ff;
@@ -261,4 +265,10 @@ button:hover:not(:disabled) {
 #dist-info:empty,
 #feedback:empty {
   display: none;
+}
+
+#kana-candidates button {
+  flex: none;
+  min-width: 40px;
+  padding: 4px;
 }

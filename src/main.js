@@ -12,6 +12,8 @@
   const detailInfo = document.getElementById('detail-info');
   const feedback = document.getElementById('feedback');
   const shareField = document.getElementById('share-field');
+  const findButton = document.getElementById('find-kana');
+  const candidates = document.getElementById('kana-candidates');
   const saveButton = document.getElementById('save-image');
   const otherPosition = { x: 0.5, y: 2.5 };
   let current;
@@ -136,10 +138,13 @@
   function update() {
     revision++;
     frame = null;
+    candidates.replaceChildren();
+    candidates.hidden = true;
     shareField.hidden = true;
     feedback.textContent = '';
     current = app.analyze(input.value, options, removedInput.value);
     const count = current.tokens.length;
+    findButton.hidden = count < 2 || current.tokens.filter((token) => token.source === '□').length !== 1;
     const primary = current.matches[0];
     if (current.unknown.length > 0) {
       resultInfo.dataset.kind = 'unknown';
@@ -367,6 +372,20 @@
     for (const name of Object.keys(options)) document.getElementById(`options-${name}`).checked = options[name];
     removedInput.value = '';
     flushUpdate();
+  });
+  findButton.addEventListener('click', () => {
+    const text = input.value;
+    const kana = app.findRookKana(text, options, removedInput.value);
+    candidates.replaceChildren();
+    candidates.hidden = false;
+    if (kana.length === 0) candidates.textContent = 'ルーク語になる仮名はありません。';
+    for (const char of kana) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = char;
+      button.addEventListener('click', () => replaceText(text.replace('□', char)));
+      candidates.append(button);
+    }
   });
   document.getElementById('copy-url').addEventListener('click', copyUrl);
   saveButton.addEventListener('click', saveImage);

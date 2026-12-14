@@ -155,8 +155,18 @@
     };
   }
 
+  // 通常と同じ判定で、空欄の後に続く長音なども候補ごとに読み直す。
+  function findRookKana(text, settings = {}, removedText = '') {
+    if (text.split('□').length !== 2) return [];
+    return Array.from(positions.keys()).filter((kana) => {
+      const trial = analyze(text.replace('□', kana), settings, removedText);
+      return trial.tokens.length > 1 && trial.matches[0]?.id === 'rook';
+    });
+  }
+
   const api = {
     analyze,
+    findRookKana,
     charTable,
     defaultOptions,
     normalizeKana,

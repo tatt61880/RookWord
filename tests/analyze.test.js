@@ -1,6 +1,6 @@
 const assert = require('node:assert/strict');
 const test = require('node:test');
-const { analyze, defaultOptions } = require('../src/analyze.js');
+const { analyze, defaultOptions, findRookKana } = require('../src/analyze.js');
 const { getQueryParams, createShareUrl } = require('../src/analyze-url.js');
 
 const normalized = (result) =>
@@ -130,4 +130,13 @@ test('ローカルファイルからの共有にファイルパスを含めな�
   const url = new URL(createShareUrl('file:///C:/private/index.html', 'るーく', {}, 'ん'));
   assert.equal(url.origin + url.pathname, 'https://tatt61880.github.io/RookWord/');
   assert.deepEqual(getQueryParams(url.search), { text: 'るーく', removed: 'ん' });
+});
+
+test('ルーク語の空欄候補は通常の判定と除外設定を使う', () => {
+  assert.deepEqual(findRookKana('あ□き'), ['い', 'か']);
+  assert.deepEqual(findRookKana('あ□き', {}, 'が'), ['い']);
+  assert.equal(findRookKana('い□', { samePos: false }).includes('い'), false);
+  assert.equal(findRookKana('□ー').includes('ん'), true);
+  assert.deepEqual(findRookKana('□ー', { choonpu: false }), []);
+  for (const text of ['□', 'あ□い□', 'いあいぎり', '漢□']) assert.deepEqual(findRookKana(text), []);
 });

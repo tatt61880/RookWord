@@ -34,7 +34,8 @@
             aria-describedby="input-help"
           ></textarea>
           <p id="input-help" class="hint">
-            言葉を入力すると、五十音表に移動経路を表示します。
+            言葉を入力すると五十音表に移動経路を表示します。<br>
+            「□」を1つ入れてルーク語になる仮名を探せます。
           </p>
           <div class="examples" role="group" aria-label="入力例とクリア">
             <span>例:</span>
@@ -52,6 +53,8 @@
             判定に使う文字: <span id="normalized-text">—</span>
           </p>
           <p id="detail-info"></p>
+          <button type="button" id="find-kana" hidden>□に入る仮名を探す</button>
+          <div id="kana-candidates" class="actions" hidden></div>
         </div>
         <div class="inner">
           <svg
