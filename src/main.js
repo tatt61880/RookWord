@@ -322,5 +322,12 @@
   });
   document.getElementById('copy-url').addEventListener('click', copyUrl);
   saveButton.addEventListener('click', saveImage);
+  window.addEventListener('pageshow', () => {
+    // ブラウザによるフォームの復元は pageshow の直後になる場合がある。
+    setTimeout(() => {
+      for (const name of Object.keys(options)) options[name] = document.getElementById(`options-${name}`).checked;
+      flushUpdate();
+    }, 0);
+  });
   flushUpdate();
 })();
