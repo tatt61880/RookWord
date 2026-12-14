@@ -241,6 +241,27 @@
     }
   }
 
+  function imageNotes() {
+    const notes = [];
+    if (current.unknown.length || current.firstRookFailure !== null) {
+      notes.push(shortText(detailInfo.textContent.split('\n')[0], 36));
+    }
+    const labels = {
+      katakana: 'カタカナを区別',
+      small: '小さい仮名を区別',
+      dakuten: '濁点・半濁点を区別',
+      choonpu: '長音を変換しない',
+      samePos: '同じ位置を許容しない',
+      ignoreSpace: '空白を数える',
+    };
+    const changed = Object.keys(labels)
+      .filter((key) => options[key] !== app.defaultOptions[key])
+      .map((key) => labels[key]);
+    while (changed.length) notes.push(changed.splice(0, 3).join(' ／ '));
+    if (removedInput.value) notes.push(`除外文字「${shortText(displayChar(removedInput.value), 24)}」`);
+    return notes;
+  }
+
   async function saveImage() {
     flushUpdate();
     if (current.tokens.length === 0) return;
@@ -248,6 +269,7 @@
     saveButton.disabled = true;
     // Snapshot all labels before awaiting image loading.
     const labels = [shortText(input.value.replace(/\s+/gu, ' '), 24), resultInfo.textContent, distInfo.textContent];
+    const notes = imageNotes();
     const imageUrl = URL.createObjectURL(
       new Blob([new XMLSerializer().serializeToString(svg)], {
         type: 'image/svg+xml;charset=utf-8',
@@ -259,11 +281,11 @@
       await image.decode();
       const canvas = document.createElement('canvas');
       canvas.width = 1440;
-      canvas.height = 1110;
+      canvas.height = 3 * (370 + notes.length * 21);
       const context = canvas.getContext('2d');
       context.scale(3, 3);
       context.fillStyle = '#f8faff';
-      context.fillRect(0, 0, 480, 370);
+      context.fillRect(0, 0, 480, canvas.height / 3);
       context.fillStyle = '#222222';
       context.textAlign = 'center';
       context.font = 'bold 20px sans-serif';
@@ -273,6 +295,9 @@
       context.fillText(labels[1], 240, 315, 450);
       context.font = '14px sans-serif';
       context.fillText(labels[2], 240, 341, 450);
+      context.fillStyle = '#3d5070';
+      context.font = '13px sans-serif';
+      notes.forEach((note, i) => context.fillText(note, 240, 364 + i * 21, 450));
       const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
       if (!blob) throw new Error('Image conversion failed');
       const url = URL.createObjectURL(blob);
