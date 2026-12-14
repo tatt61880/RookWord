@@ -308,18 +308,35 @@
     field.addEventListener('input', scheduleUpdate);
     field.addEventListener('compositionend', scheduleUpdate);
   }
-  document.querySelectorAll('[data-example]').forEach((button) => {
-    button.addEventListener('click', () => {
-      input.value = button.dataset.example;
+  const undoButton = document.getElementById('undo-text');
+  let previousInput = null;
+  function clearUndo() {
+    previousInput = null;
+    undoButton.hidden = true;
+  }
+
+  function replaceText(text) {
+    if (text !== input.value) {
+      previousInput = input.value;
+      undoButton.hidden = false;
+      input.value = text;
       flushUpdate();
-      input.focus();
-    });
-  });
-  document.getElementById('clear-text').addEventListener('click', () => {
-    input.value = '';
+    }
+    input.focus();
+  }
+
+  input.addEventListener('input', clearUndo);
+  undoButton.addEventListener('click', () => {
+    if (previousInput === null) return;
+    input.value = previousInput;
+    clearUndo();
     flushUpdate();
     input.focus();
   });
+  document.querySelectorAll('[data-example]').forEach((button) => {
+    button.addEventListener('click', () => replaceText(button.dataset.example));
+  });
+  document.getElementById('clear-text').addEventListener('click', () => replaceText(''));
   document.getElementById('reset-options').addEventListener('click', () => {
     Object.assign(options, app.defaultOptions);
     for (const name of Object.keys(options)) document.getElementById(`options-${name}`).checked = options[name];
