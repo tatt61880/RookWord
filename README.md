@@ -22,6 +22,10 @@
 - [src/analyze-url.js](src/analyze-url.js) が共有URLの生成と読み取りを担当します。設定を追加するときは、[index.html](index.html) のチェックボックスのIDを `options-設定名` とし、`defaultOptions` にも同じ設定名を追加します。
 - [src/main.js](src/main.js) が判定結果の表示、SVGでの描画、PNGの保存を担当します。
 
+## 作者欄のロゴ
+
+[X](https://about.x.com/ja/who-we-are/brand-toolkit)、[Bluesky](https://bsky.social/about/support/icons)、[GitHub](https://brand.github.com/foundations/logo) のロゴの権利は各社に帰属します。
+
 ## ローカルでの確認
 
 [index.html](index.html) をブラウザで開くと使用できます。

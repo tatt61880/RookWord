@@ -63,9 +63,9 @@ footer {
 .profile {
   display: grid;
   grid-template-columns: max-content minmax(0, 1fr);
-  gap: 4px 0.65em;
+  gap: 0.375em 1em;
   align-items: center;
-  margin: 10px;
+  margin: 10px 1em;
   overflow-wrap: anywhere;
 }
 
@@ -81,52 +81,52 @@ footer {
 }
 
 .profile-links {
-  display: grid;
-  grid-template-columns: max-content minmax(0, 1fr);
-  gap: 2px 0.65em;
-  align-items: baseline;
+  padding: 0;
   margin: 0;
   line-height: 1.5;
+  list-style: none;
 }
 
-.profile-links dt {
-  text-align: right;
-  text-rendering: geometricprecision;
-}
-
-.profile-links .former-name {
-  margin-inline-start: 0.1em;
-  font-size: 0.65em;
-}
-
-.profile-links dd {
+/* 2つ目以降のリンクは、折り返してもアカウント名の左端にそろえる。 */
+.profile-links li {
   display: flex;
   flex-wrap: wrap;
-  gap: 0 0.8em;
-  align-items: baseline;
-  margin: 0;
+  column-gap: 0.8em;
+  align-items: center;
+  padding-inline-start: 2em;
+}
+
+.profile-links .account {
+  gap: 0;
+  max-width: calc(100% + 2em);
+  min-height: 2.25em;
+  margin-inline-start: -2em;
+}
+
+.profile-links .account::after {
+  margin-inline-start: 0.2em;
+}
+
+.profile-links img {
+  flex: none;
+  width: 1em;
+  height: 1em;
+  margin-inline-end: 1em;
+  object-fit: contain;
+}
+
+.profile-links .x-logo {
+  filter: brightness(0);
 }
 
 @media (width <= 42em) {
   .profile-icon {
     grid-row: auto;
-    justify-self: end;
     width: 56px;
   }
 
   .profile-links {
-    grid-template-columns: subgrid;
     grid-column: 1 / -1;
-  }
-}
-
-@media (width < 20rem) {
-  .profile-links {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .profile-links dt {
-    text-align: left;
   }
 }
 
