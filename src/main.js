@@ -19,6 +19,7 @@
   let current;
   let frame = null;
   let revision = 0;
+  let pendingInput = false;
 
   function element(name, attributes = {}, text) {
     const node = document.createElementNS(SVG_NS, name);
@@ -135,13 +136,18 @@
       .replace(/[ \u3000]/gu, '␣');
   }
 
-  function update() {
+  function resetFeedback() {
     revision++;
-    frame = null;
-    candidates.replaceChildren();
-    candidates.hidden = true;
     shareField.hidden = true;
     feedback.textContent = '';
+  }
+
+  function update() {
+    resetFeedback();
+    frame = null;
+    pendingInput = false;
+    candidates.replaceChildren();
+    candidates.hidden = true;
     current = app.analyze(input.value, options, removedInput.value);
     const count = current.tokens.length;
     findButton.hidden = count < 2 || current.tokens.filter((token) => token.source === '□').length !== 1;
@@ -217,7 +223,8 @@
   }
 
   function scheduleUpdate(event) {
-    revision++;
+    resetFeedback();
+    pendingInput = true;
     if (event.isComposing) return;
     if (frame !== null) cancelAnimationFrame(frame);
     frame = requestAnimationFrame(update);
@@ -228,9 +235,14 @@
     update();
   }
 
+  function prepareExport() {
+    if (pendingInput) flushUpdate();
+    else resetFeedback();
+    return revision;
+  }
+
   async function copyUrl() {
-    flushUpdate();
-    const request = revision;
+    const request = prepareExport();
     const url = app.createShareUrl(window.location.href, input.value, options, removedInput.value);
     const field = document.getElementById('share-url');
     field.value = url;
@@ -268,9 +280,8 @@
   }
 
   async function saveImage() {
-    flushUpdate();
+    const request = prepareExport();
     if (current.tokens.length === 0) return;
-    const request = revision;
     saveButton.disabled = true;
     // Snapshot all labels before awaiting image loading.
     const text = options.ignoreSpace ? input.value.replace(/\s+/gu, ' ') : displayChar(input.value);
