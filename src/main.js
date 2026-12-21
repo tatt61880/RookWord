@@ -138,6 +138,74 @@
       .replace(/[ \u3000]/gu, '␣');
   }
 
+  const invisibleNames = {
+    0x09: 'タブ',
+    0x0a: '改行',
+    0x20: '半角スペース',
+    0xa0: '改行しないスペース',
+    0xad: 'ソフトハイフン',
+    0x034f: '結合書記素接合子',
+    0x2000: 'エンクワッド',
+    0x2001: 'エムクワッド',
+    0x2002: 'エンスペース',
+    0x2003: 'エムスペース',
+    0x2004: '三分スペース',
+    0x2005: '四分スペース',
+    0x2006: '六分スペース',
+    0x2007: '数字幅スペース',
+    0x2008: '句読点幅スペース',
+    0x2009: '細いスペース',
+    0x200a: '極細スペース',
+    0x200b: 'ゼロ幅スペース',
+    0x200c: 'ゼロ幅非接合子',
+    0x200d: 'ゼロ幅接合子',
+    0x200e: '左から右へのマーク',
+    0x200f: '右から左へのマーク',
+    0x2028: '行区切り',
+    0x2029: '段落区切り',
+    0x202f: '幅の狭い改行しないスペース',
+    0x205f: '中幅の数学用スペース',
+    0x2060: '単語結合子',
+    0x2800: '点字の空白',
+    0x3000: '全角スペース',
+    0xfe0e: '異体字セレクター15',
+    0xfe0f: '異体字セレクター16',
+    0xfeff: 'ゼロ幅改行なしスペース',
+  };
+
+  function unknownDetails() {
+    const visible = new Set();
+    const notes = [];
+    current.tokens.forEach(({ source, position }, index) => {
+      if (position) return;
+      const hidden = /^[\s\p{Default_Ignorable_Code_Point}\p{M}\p{Cc}\p{Cf}\u2800]+$/u.test(source);
+      if (!hidden) {
+        visible.add(displayChar(source));
+        // 仮名と一体になった不可視文字も調べる。絵文字などは分解しない。
+        if (!/^[\p{Script_Extensions=Hiragana}\p{Script_Extensions=Katakana}]/u.test(source)) return;
+      }
+      for (const char of source) {
+        if (!hidden && !/\p{Default_Ignorable_Code_Point}/u.test(char)) continue;
+        if (notes.length >= 10) {
+          if (notes.length === 10) notes.push('ほかにも見えにくい文字があります。');
+          return;
+        }
+        const code = char.codePointAt(0);
+        const name = invisibleNames[code] || '見えにくい文字';
+        const hex = code.toString(16).toUpperCase().padStart(4, '0');
+        notes.push(`判定の${index + 1}文字目は「他」: ${name}（U+${hex}）`);
+      }
+    });
+    if (visible.size > 0) {
+      const chars = [...visible]
+        .slice(0, 10)
+        .map((char) => `「${char}」`)
+        .join('、');
+      notes.push(`「他」として扱う文字: ${chars}${visible.size > 10 ? ' ほか' : ''}`);
+    }
+    return notes;
+  }
+
   function resetFeedback() {
     revision++;
     shareField.hidden = true;
@@ -189,16 +257,7 @@
       const characters = current.tokens.map((token) => (token.position ? token.normalized : '他')).join('');
       normalizedText.textContent = shortText(characters);
     }
-    const details = [];
-    if (current.unknown.length) {
-      const chars = [...new Set(current.unknown.map((token) => displayChar(token.source)))];
-      details.push(
-        `「他」として扱う文字: ${chars
-          .slice(0, 10)
-          .map((char) => `「${char}」`)
-          .join('、')}${chars.length > 10 ? ' ほか' : ''}`,
-      );
-    }
+    const details = current.unknown.length ? unknownDetails() : [];
     if (current.firstRookFailure !== null) {
       const i = current.firstRookFailure;
       const from = current.tokens[i - 1];
@@ -270,7 +329,9 @@
 
   function imageNotes() {
     const notes = [];
-    if (current.unknown.length || current.firstRookFailure !== null) {
+    if (current.unknown.length) {
+      notes.push(...unknownDetails().map((note) => shortText(note, 36)));
+    } else if (current.firstRookFailure !== null) {
       notes.push(shortText(detailInfo.textContent.split('\n')[0], 36));
     }
     const labels = {
