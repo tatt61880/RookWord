@@ -273,7 +273,8 @@
     const request = revision;
     saveButton.disabled = true;
     // Snapshot all labels before awaiting image loading.
-    const labels = [shortText(input.value.replace(/\s+/gu, ' '), 24), resultInfo.textContent, distInfo.textContent];
+    const text = options.ignoreSpace ? input.value.replace(/\s+/gu, ' ') : displayChar(input.value);
+    const labels = [shortText(text, 24), resultInfo.textContent, distInfo.textContent];
     const notes = imageNotes();
     const imageUrl = URL.createObjectURL(
       new Blob([new XMLSerializer().serializeToString(svg)], {
