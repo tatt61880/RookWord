@@ -20,7 +20,6 @@ body {
 #contents {
   width: 100%;
   max-width: 520px;
-  padding: 8px;
   margin: 0 auto;
   text-align: center;
 }
@@ -31,18 +30,9 @@ h3 {
   margin: 0;
 }
 
-h1,
 h2 {
   padding: 6px 8px;
   font-size: 18px;
-}
-
-h1 {
-  font-size: clamp(18px, 5vw, 22px);
-  background-color: #c0cbff;
-}
-
-h2 {
   background-color: #e8edff;
 }
 
@@ -55,7 +45,6 @@ p {
   margin: 6px 0;
 }
 
-#version-info,
 .hint {
   font-size: 12px;
   color: #595959;
@@ -66,6 +55,7 @@ p {
 }
 
 .panel {
+  display: flow-root;
   padding-bottom: 8px;
   margin-bottom: 10px;
   background-color: #f0f4ff;
@@ -123,10 +113,6 @@ button:disabled {
 
 summary {
   cursor: pointer;
-}
-
-footer p {
-  font-size: 14px;
 }
 
 button:focus-visible,

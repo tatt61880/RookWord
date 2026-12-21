@@ -1,5 +1,135 @@
 @charset "UTF-8";
 
+html {
+  scroll-padding-top: calc(var(--header-height, 42px) + 6px);
+}
+
+html:has(header :focus) {
+  scroll-padding-top: 0;
+}
+
+.page-header {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  padding: 1px 6px 1px 1px;
+  color: #000055;
+  touch-action: manipulation;
+  background-color: #c0cbff;
+}
+
+.page-header h1 {
+  margin: 0;
+  font-size: clamp(1rem, calc((100vw - 60px) / 16), 1.4rem);
+  font-weight: bold;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.page-title {
+  display: flex;
+  align-items: center;
+  min-height: 40px;
+  color: inherit;
+  text-decoration: none;
+}
+
+.page-title:focus-visible {
+  outline-offset: -2px;
+}
+
+.page-header small {
+  font-size: 0.8rem;
+  white-space: nowrap;
+}
+
+.author-heading {
+  padding: 6px 10px;
+  margin: 0;
+  font-size: 1.1rem;
+  color: #000055;
+  background-color: #e8edff;
+}
+
+footer {
+  padding-bottom: 10px;
+  text-align: left;
+  background: white;
+}
+
+.profile {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 4px 0.65em;
+  align-items: center;
+  margin: 10px;
+  overflow-wrap: anywhere;
+}
+
+.profile-icon {
+  grid-row: span 2;
+  height: auto;
+}
+
+.profile-name {
+  margin: 0;
+  font-weight: bold;
+  overflow-wrap: normal;
+}
+
+.profile-links {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 2px 0.65em;
+  align-items: baseline;
+  margin: 0;
+  line-height: 1.5;
+}
+
+.profile-links dt {
+  text-align: right;
+  text-rendering: geometricprecision;
+}
+
+.profile-links .former-name {
+  margin-inline-start: 0.1em;
+  font-size: 0.65em;
+}
+
+.profile-links dd {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.8em;
+  align-items: baseline;
+  margin: 0;
+}
+
+@media (width <= 42em) {
+  .profile-icon {
+    grid-row: auto;
+    justify-self: end;
+    width: 56px;
+  }
+
+  .profile-links {
+    grid-template-columns: subgrid;
+    grid-column: 1 / -1;
+  }
+}
+
+@media (width < 20rem) {
+  .profile-links {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .profile-links dt {
+    text-align: left;
+  }
+}
+
 a[target='_blank'] {
   display: inline-flex;
   gap: 0.2em;
