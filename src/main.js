@@ -323,12 +323,13 @@
   }
 
   const query = app.getQueryParams();
-  input.value = query.text || '';
-  removedInput.value = query.removed || '';
+  // URLに指定のない設定は読み込み中の入力を使う。
+  if (query.text !== undefined) input.value = query.text;
+  if (query.removed !== undefined) removedInput.value = query.removed;
   for (const name of Object.keys(options)) {
-    if (query[name] === '0' || query[name] === '1') options[name] = query[name] === '1';
     const checkbox = document.getElementById(`options-${name}`);
-    checkbox.checked = options[name];
+    if (query[name] === '0' || query[name] === '1') checkbox.checked = query[name] === '1';
+    options[name] = checkbox.checked;
     checkbox.addEventListener('change', () => {
       options[name] = checkbox.checked;
       flushUpdate();
