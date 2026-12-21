@@ -115,10 +115,6 @@ footer {
   object-fit: contain;
 }
 
-.profile-links .x-logo {
-  filter: brightness(0);
-}
-
 @media (width <= 42em) {
   .profile-icon {
     grid-row: auto;
