@@ -19,6 +19,8 @@
   let current;
   let frame = null;
   let revision = 0;
+  let composing = false;
+  let refreshCandidates = false;
   let pendingInput = false;
 
   function element(name, attributes = {}, text) {
@@ -148,6 +150,7 @@
     pendingInput = false;
     candidates.replaceChildren();
     candidates.hidden = true;
+    findButton.disabled = composing;
     current = app.analyze(input.value, options, removedInput.value);
     const count = current.tokens.length;
     findButton.hidden = count < 2 || current.tokens.filter((token) => token.source === '□').length !== 1;
@@ -220,14 +223,21 @@
     saveButton.disabled = count === 0;
     document.getElementById('endpoint-legend').hidden = !options.diamond || count === 0;
     drawBoard();
+    if (!composing && refreshCandidates) {
+      refreshCandidates = false;
+      if (!findButton.hidden) showCandidates();
+    }
   }
 
   function scheduleUpdate(event) {
     resetFeedback();
     pendingInput = true;
-    if (event.isComposing) return;
+    // 変換中や再判定を待つ間は、直前の入力から作った仮名を使えないようにする。
+    if ((composing || event.isComposing) && !candidates.hidden) refreshCandidates = true;
+    for (const button of candidates.querySelectorAll('button')) button.disabled = true;
+    findButton.disabled = true;
     if (frame !== null) cancelAnimationFrame(frame);
-    frame = requestAnimationFrame(update);
+    frame = composing || event.isComposing ? null : requestAnimationFrame(update);
   }
 
   function flushUpdate() {
@@ -349,7 +359,14 @@
   }
   for (const field of [input, removedInput]) {
     field.addEventListener('input', scheduleUpdate);
-    field.addEventListener('compositionend', scheduleUpdate);
+    field.addEventListener('compositionstart', (event) => {
+      composing = true;
+      scheduleUpdate(event);
+    });
+    field.addEventListener('compositionend', (event) => {
+      composing = false;
+      scheduleUpdate(event);
+    });
   }
   const undoButton = document.getElementById('undo-text');
   let previousInput = null;
@@ -386,7 +403,8 @@
     removedInput.value = '';
     flushUpdate();
   });
-  findButton.addEventListener('click', () => {
+  findButton.addEventListener('click', showCandidates);
+  function showCandidates() {
     const text = input.value;
     const kana = app.findRookKana(text, options, removedInput.value);
     candidates.replaceChildren();
@@ -396,10 +414,14 @@
       const button = document.createElement('button');
       button.type = 'button';
       button.textContent = char;
-      button.addEventListener('click', () => replaceText(text.replace('□', char)));
+      button.addEventListener('click', () => {
+        if (!composing && !pendingInput && text === input.value && candidates.contains(button)) {
+          replaceText(text.replace('□', char));
+        }
+      });
       candidates.append(button);
     }
-  });
+  }
   document.getElementById('copy-url').addEventListener('click', copyUrl);
   saveButton.addEventListener('click', saveImage);
   window.addEventListener('pageshow', () => {
