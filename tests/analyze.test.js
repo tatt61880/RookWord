@@ -13,6 +13,14 @@ test('known examples remain rook words', () => {
   assert.equal(analyze('いあいぎり').distance, '10');
 });
 
+test('作者名の「たっと」は標準設定でた行を縦に4マス進む', () => {
+  const result = analyze('たっと');
+  assert.equal(result.matches[0].id, 'rook');
+  assert.equal(normalized(result), 'たつと');
+  assert.deepEqual(result.tokens.map(({ position }) => position.y), [0, 2, 4]);
+  assert.equal(result.distance, '4');
+});
+
 test('piece priority and all move geometries', () => {
   const cases = [
     ['あお', ['rook', 'queen']],
