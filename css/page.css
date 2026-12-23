@@ -69,6 +69,7 @@ footer {
   overflow-wrap: anywhere;
 }
 
+.header-icon,
 .profile-icon,
 #author-animation button {
   display: block;
@@ -76,6 +77,15 @@ footer {
   background: none;
   border: 0;
   border-radius: 0;
+}
+
+.header-icon {
+  flex: none;
+  outline-offset: -2px;
+}
+
+.header-icon img {
+  display: block;
 }
 
 .profile-icon {
