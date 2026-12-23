@@ -37,3 +37,5 @@ npm run lint
 ```
 
 `npm test` は [判定と共有URLのテスト](tests/analyze.test.js) を実行します。`npm run lint` はJavaScriptとCSSの自動修正・整形を含みます。
+
+公開版のヘッダーには、配信用のHTMLを生成した日付を日本時間で表示します。ローカル版は `LOCAL` と表示します。

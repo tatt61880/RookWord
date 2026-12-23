@@ -41,8 +41,9 @@ html:has(header :focus) {
   outline-offset: -2px;
 }
 
-.page-header small {
-  font-size: 0.8rem;
+#version-info {
+  font-size: 0.9rem;
+  font-weight: normal;
   white-space: nowrap;
 }
 
