@@ -1,234 +1,193 @@
 <!DOCTYPE html>
 <html lang="ja">
-  <head>
-    <meta charset="UTF-8">
-    <title>ルーク語 ツール</title>
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta
-      name="description"
-      content="五十音表をチェス盤に見立て、言葉がルークなどの駒の動きでつながるか判定します。移動経路の表示・画像保存・URL共有に対応。"
-    >
-    <link rel="icon" type="image/png" href="./images/favicon.png">
-    <link
-      rel="apple-touch-icon"
-      sizes="152x152"
-      href="./images/apple-touch-icon.png?2023.09.16"
-    >
-    <link rel="stylesheet" href="./css/main.css">
-    <link rel="stylesheet" href="./css/page.css">
-    <script defer src="./src/header.js"></script>
-    <script defer src="./src/version.js"></script>
-    <script defer src="./src/analyze-url.js"></script>
-    <script defer src="./src/analyze.js"></script>
-    <script defer src="./src/main.js"></script>
-    <script defer src="./src/author.js"></script>
-  </head>
-  <body>
-    <main id="contents">
-      <header class="page-header">
-        <img src="./images/apple-touch-icon.png?2023.09.16" width="40" height="40" alt="">
-        <h1 id="page-title"><a class="page-title">♖ ルーク語 ツール ♜</a></h1>
-        <span id="version-info">LOCAL</span>
-      </header>
-      <section class="panel" aria-labelledby="page-title">
-        <div class="inner">
-          <label class="input-label" for="input-text">判定する言葉</label>
-          <textarea
-            id="input-text"
-            rows="3"
-            placeholder="例: いあいぎり"
-            spellcheck="false"
-            aria-describedby="input-help"
-          ></textarea>
-          <p id="input-help" class="hint">
-            言葉を入力すると五十音表に移動経路を表示します。<br>
-            「□」を1つ入れてルーク語になる仮名を探せます。
-          </p>
-          <div class="examples" role="group" aria-label="入力例とクリア">
-            <span>例:</span>
-            <button type="button" data-example="いあいぎり">いあいぎり</button>
-            <button type="button" data-example="ルークご">ルークご</button>
-            <button type="button" data-example="ツール">ツール</button>
-            <button type="button" id="clear-text" disabled>クリア</button>
-            <button type="button" id="undo-text" hidden>元に戻す</button>
-          </div>
-        </div>
-        <div class="inner result" aria-live="polite" aria-atomic="true">
-          <p id="result-info">文字を入力すると判定します</p>
-          <p id="dist-info"></p>
-          <p class="normalized">
-            判定に使う文字: <span id="normalized-text">—</span>
-          </p>
-          <p id="detail-info"></p>
-          <button type="button" id="find-kana" hidden>□に入る仮名を探す</button>
-          <div id="kana-candidates" class="actions" hidden></div>
-        </div>
-        <div class="inner">
-          <svg
-            id="svg-main"
-            xmlns="http://www.w3.org/2000/svg"
-            width="480"
-            height="240"
-            viewBox="0 0 480 240"
-            role="img"
-            aria-labelledby="board-title board-description"
-          ></svg>
-          <p id="endpoint-legend" class="hint" hidden>
-            <span class="start-marker">◆</span> 始点　<span class="end-marker"
-              >◆</span
-            >
-            終点（同じ位置では終点を表示）
-          </p>
-          <div class="actions">
-            <button type="button" id="save-image" disabled>画像を保存</button>
-            <button type="button" id="copy-url">共有URLをコピー</button>
-          </div>
-          <p class="hint">共有URLには入力内容と設定が含まれます。</p>
-          <p id="feedback" role="status"></p>
-          <div id="share-field" hidden>
-            <label for="share-url">共有URL</label>
-            <input id="share-url" type="text" readonly spellcheck="false">
-          </div>
-        </div>
-      </section>
 
-      <section class="panel" aria-labelledby="display-title">
-        <h2 id="display-title">表示関連設定</h2>
-        <div class="inner left options">
-          <label
-            ><input type="checkbox" id="options-diamond" checked>
-            始点と終点を◇にする</label
-          >
-          <label
-            ><input type="checkbox" id="options-arc">
-            線分の代わりに円弧で結ぶ</label
-          >
-        </div>
-      </section>
+<head>
+  <meta charset="UTF-8">
+  <title>ルーク語 ツール</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="五十音表をチェス盤に見立て、言葉がルークなどの駒の動きでつながるか判定します。移動経路の表示・画像保存・URL共有に対応。">
+  <link rel="icon" type="image/png" href="./images/favicon.png">
+  <link rel="apple-touch-icon" sizes="152x152" href="./images/apple-touch-icon.png?2023.09.16">
+  <link rel="stylesheet" href="./css/main.css">
+  <link rel="stylesheet" href="./css/page.css">
+  <script defer src="./src/header.js"></script>
+  <script defer src="./src/version.js"></script>
+  <script defer src="./src/analyze-url.js"></script>
+  <script defer src="./src/analyze.js"></script>
+  <script defer src="./src/main.js"></script>
+  <script defer src="./src/author.js"></script>
+</head>
 
-      <section class="panel" aria-labelledby="judge-title">
-        <h2 id="judge-title">判定関連設定</h2>
-        <div class="inner left options">
-          <label
-            ><input type="checkbox" id="options-katakana" checked>
-            カタカナをひらがなと同一視（半角も対応）</label
-          >
-          <label
-            ><input type="checkbox" id="options-small" checked>
-            小さい仮名を大きい文字と同一視</label
-          >
-          <label
-            ><input type="checkbox" id="options-dakuten" checked>
-            濁点・半濁点を無視</label
-          >
-          <label
-            ><input type="checkbox" id="options-choonpu" checked>
-            伸ばし棒（ー）を直前の文字の母音として扱う</label
-          >
-          <label
-            ><input type="checkbox" id="options-samePos" checked>
-            直前と同じ位置を許容</label
-          >
-          <label
-            ><input type="checkbox" id="options-ignoreSpace" checked>
-            空白・改行・タブを無視</label
-          >
-          <label class="input-label" for="removed-text"
-            >表から除外する文字（任意）</label
-          >
-          <input
-            id="removed-text"
-            type="text"
-            placeholder="例: んを"
-            spellcheck="false"
-            aria-describedby="removed-help"
-          >
-          <p id="removed-help" class="hint">
-            除外した文字は「他」として扱います。仮名の設定も反映されます。
-          </p>
-          <button type="button" id="reset-options">設定を初期値に戻す</button>
+<body>
+  <main id="contents">
+    <header class="page-header">
+      <img src="./images/apple-touch-icon.png?2023.09.16" width="40" height="40" alt="">
+      <h1 id="page-title"><a class="page-title">♖ ルーク語 ツール ♜</a></h1>
+      <span id="version-info">LOCAL</span>
+    </header>
+    <section class="panel" aria-labelledby="page-title">
+      <div class="inner">
+        <label class="input-label" for="input-text">判定する言葉</label>
+        <textarea id="input-text" rows="3" placeholder="例: いあいぎり" spellcheck="false"
+          aria-describedby="input-help"></textarea>
+        <p id="input-help" class="hint">
+          言葉を入力すると五十音表に移動経路を表示します。<br>
+          「□」を1つ入れてルーク語になる仮名を探せます。
+        </p>
+        <div class="examples" role="group" aria-label="入力例とクリア">
+          <span>例:</span>
+          <button type="button" data-example="いあいぎり">いあいぎり</button>
+          <button type="button" data-example="ルークご">ルークご</button>
+          <button type="button" data-example="ツール">ツール</button>
+          <button type="button" id="clear-text" disabled>クリア</button>
+          <button type="button" id="undo-text" hidden>元に戻す</button>
         </div>
-      </section>
+      </div>
+      <div class="inner result" aria-live="polite" aria-atomic="true">
+        <p id="result-info">文字を入力すると判定します</p>
+        <p id="dist-info"></p>
+        <p class="normalized">
+          判定に使う文字: <span id="normalized-text">—</span>
+        </p>
+        <p id="detail-info"></p>
+        <button type="button" id="find-kana" hidden>□に入る仮名を探す</button>
+        <div id="kana-candidates" class="actions" hidden></div>
+      </div>
+      <div class="inner">
+        <svg id="svg-main" xmlns="http://www.w3.org/2000/svg" width="480" height="240" viewBox="0 0 480 240" role="img"
+          aria-labelledby="board-title board-description"></svg>
+        <p id="endpoint-legend" class="hint" hidden>
+          <span class="start-marker">◆</span> 始点　<span class="end-marker">◆</span>
+          終点（同じ位置では終点を表示）
+        </p>
+        <div class="actions">
+          <button type="button" id="save-image" disabled>画像を保存</button>
+          <button type="button" id="copy-url">共有URLをコピー</button>
+        </div>
+        <p class="hint">共有URLには入力内容と設定が含まれます。</p>
+        <p id="feedback" role="status"></p>
+        <div id="share-field" hidden>
+          <label for="share-url">共有URL</label>
+          <input id="share-url" type="text" readonly spellcheck="false">
+        </div>
+      </div>
+    </section>
 
-      <section class="panel" aria-labelledby="about-title">
-        <h2 id="about-title">これは何？</h2>
-        <div class="inner skyblue">
-          <h3>♖ ルーク語 ♜</h3>
+    <section class="panel" aria-labelledby="display-title">
+      <h2 id="display-title">表示関連設定</h2>
+      <div class="inner left options">
+        <label><input type="checkbox" id="options-diamond" checked>
+          始点と終点を◇にする</label>
+        <label><input type="checkbox" id="options-arc">
+          線分の代わりに円弧で結ぶ</label>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="judge-title">
+      <h2 id="judge-title">判定関連設定</h2>
+      <div class="inner left options">
+        <label><input type="checkbox" id="options-katakana" checked>
+          カタカナをひらがなと同一視（半角も対応）</label>
+        <label><input type="checkbox" id="options-small" checked>
+          小さい仮名を大きい文字と同一視</label>
+        <label><input type="checkbox" id="options-dakuten" checked>
+          濁点・半濁点を無視</label>
+        <label><input type="checkbox" id="options-choonpu" checked>
+          伸ばし棒（ー）を直前の文字の母音として扱う</label>
+        <label><input type="checkbox" id="options-samePos" checked>
+          直前と同じ位置を許容</label>
+        <label><input type="checkbox" id="options-ignoreSpace" checked>
+          空白・改行・タブを無視</label>
+        <label class="input-label" for="removed-text">表から除外する文字（任意）</label>
+        <input id="removed-text" type="text" placeholder="例: んを" spellcheck="false" aria-describedby="removed-help">
+        <p id="removed-help" class="hint">
+          除外した文字は「他」として扱います。仮名の設定も反映されます。
+        </p>
+        <button type="button" id="reset-options">設定を初期値に戻す</button>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="about-title">
+      <h2 id="about-title">これは何？</h2>
+      <div class="inner skyblue">
+        <h3>♖ ルーク語 ♜</h3>
+        <p>
+          五十音表をチェスの盤面と見立て、<br>ルークの駒が動いた時に成立する単語群。<br>例:
+          いあいぎり、かくう、ルークご、ツール
+        </p>
+        <p>
+          命名者:
+          <a target="_blank" rel="noopener noreferrer"
+            href="https://x.com/saikoro2357/status/1517641183841128448">ダブリングさん（@saikoro2357）</a>
+        </p>
+      </div>
+      <div class="inner left explanation">
+        <p>
+          入力した文字を線で結び、ルーク・ビショップ・キング・クイーン・ナイトの動きとして成立するか判定します。
+        </p>
+        <p>
+          複数成立する場合の優先順位は、♖ルーク → ♗ビショップ → ♔キング →
+          ♕クイーン → ♘ナイトです。ほかに成立する駒も結果に表示します。
+        </p>
+        <p>
+          表にない文字や除外した文字は「他」として表示し、駒の判定と移動距離の計算は行いません。1文字だけの場合は「移動なし」と表示します。
+        </p>
+        <details>
+          <summary>文字の扱いについて</summary>
           <p>
-            五十音表をチェスの盤面と見立て、<br>ルークの駒が動いた時に成立する単語群。<br>例:
-            いあいぎり、かくう、ルークご、ツール
+            小さい仮名は「ぁぃぅぇぉっゃゅょゎゕゖ」が対象です。「が」と「か＋結合濁点」のような表記の違いも同一視します。
           </p>
           <p>
-            命名者:
-            <a target="_blank" rel="noopener noreferrer" href="https://x.com/saikoro2357/status/1517641183841128448"
-              >ダブリングさん（@saikoro2357）</a
-            >
-          </p>
-        </div>
-        <div class="inner left explanation">
-          <p>
-            入力した文字を線で結び、ルーク・ビショップ・キング・クイーン・ナイトの動きとして成立するか判定します。
+            伸ばし棒は、直前に表の文字があるときだけ母音に置き換えます。「んー」は「んん」として扱います。先頭や「他」の直後の伸ばし棒は「他」になります。
           </p>
           <p>
-            複数成立する場合の優先順位は、♖ルーク → ♗ビショップ → ♔キング →
-            ♕クイーン → ♘ナイトです。ほかに成立する駒も結果に表示します。
+            文字数は、結合文字や絵文字を可能な範囲でひとまとまりとして数えます。空白を無視する設定では、空白・改行・タブを文字数に含めません。
           </p>
-          <p>
-            表にない文字や除外した文字は「他」として表示し、駒の判定と移動距離の計算は行いません。1文字だけの場合は「移動なし」と表示します。
-          </p>
-          <details>
-            <summary>文字の扱いについて</summary>
-            <p>
-              小さい仮名は「ぁぃぅぇぉっゃゅょゎゕゖ」が対象です。「が」と「か＋結合濁点」のような表記の違いも同一視します。
-            </p>
-            <p>
-              伸ばし棒は、直前に表の文字があるときだけ母音に置き換えます。「んー」は「んん」として扱います。先頭や「他」の直後の伸ばし棒は「他」になります。
-            </p>
-            <p>
-              文字数は、結合文字や絵文字を可能な範囲でひとまとまりとして数えます。空白を無視する設定では、空白・改行・タブを文字数に含めません。
-            </p>
-          </details>
-          <p class="hint">入力内容の判定・描画はブラウザー内で行います。</p>
-        </div>
-      </section>
-      <footer aria-labelledby="author-heading">
-        <h2 class="author-heading" id="author-heading">このツールの作者</h2>
-        <div class="profile">
-          <button type="button" class="profile-icon" aria-label="Tattの隠し芸を再生" aria-haspopup="dialog" disabled>
-            <img src="./images/tatt61880.png" width="100" height="100" alt="">
-          </button>
-          <p class="profile-name">Tatt<wbr>（たっと）</p>
-          <ul class="profile-links">
-            <li>
-              <a class="account" target="_blank" rel="me noopener noreferrer" href="https://x.com/tatt61880">
-                <img src="./images/x.svg" alt="X (Twitter)" title="X (Twitter)">
-                <span>@tatt61880</span>
-              </a>
-            </li>
-            <li>
-              <a class="account" target="_blank" rel="me noopener noreferrer" href="https://bsky.app/profile/tatt61880.bsky.social">
-                <img src="./images/bluesky.svg" alt="Bluesky" title="Bluesky">
-                <span>@tatt61880.<wbr>bsky.social</span>
-              </a>
-            </li>
-            <li>
-              <a class="account" target="_blank" rel="me noopener noreferrer" href="https://github.com/tatt61880">
-                <img src="./images/github.svg" alt="GitHub" title="GitHub">
-                <span>tatt61880</span>
-              </a>
-              <a target="_blank" rel="noopener noreferrer" href="https://github.com/tatt61880/RookWord"><span>tatt61880/<wbr>RookWord</span></a>
-              <a target="_blank" rel="noopener noreferrer" href="https://tatt61880.github.io/">Pagesトップ</a>
-              <a target="_blank" rel="noopener noreferrer" href="https://github.com/tatt61880/RookWord/issues">不具合・要望</a>
-            </li>
-          </ul>
-        </div>
-      </footer>
-      <noscript
-        ><p>このツールを使うにはJavaScriptを有効にしてください。</p></noscript
-      >
-    </main>
-    <dialog id="author-animation" aria-label="五十音表で「た」「つ」「と」をたどると、たっとはルーク語">
-      <button type="button" aria-label="アニメーションを閉じる"><canvas aria-hidden="true"></canvas></button>
-    </dialog>
-  </body>
+        </details>
+        <p class="hint">入力内容の判定・描画はブラウザー内で行います。</p>
+      </div>
+    </section>
+    <footer aria-labelledby="author-heading">
+      <h2 class="author-heading" id="author-heading">このツールの作者</h2>
+      <div class="profile">
+        <button type="button" class="profile-icon" aria-label="Tattの隠し芸を再生" aria-haspopup="dialog" disabled>
+          <img src="./images/tatt61880.png" width="100" height="100" alt="">
+        </button>
+        <p class="profile-name">Tatt<wbr>（たっと）</p>
+        <ul class="profile-links">
+          <li>
+            <a class="account" target="_blank" rel="me noopener noreferrer" href="https://x.com/tatt61880">
+              <img src="./images/x.svg" alt="X (Twitter)" title="X (Twitter)">
+              <span>@tatt61880</span>
+            </a>
+          </li>
+          <li>
+            <a class="account" target="_blank" rel="me noopener noreferrer"
+              href="https://bsky.app/profile/tatt61880.bsky.social">
+              <img src="./images/bluesky.svg" alt="Bluesky" title="Bluesky">
+              <span>@tatt61880.<wbr>bsky.social</span>
+            </a>
+          </li>
+          <li>
+            <a class="account" target="_blank" rel="me noopener noreferrer" href="https://github.com/tatt61880">
+              <img src="./images/github.svg" alt="GitHub" title="GitHub">
+              <span>tatt61880</span>
+            </a>
+            <a target="_blank" rel="noopener noreferrer"
+              href="https://github.com/tatt61880/RookWord"><span>tatt61880/<wbr>RookWord</span></a>
+            <a target="_blank" rel="noopener noreferrer" href="https://tatt61880.github.io/">Pagesトップ</a>
+            <a target="_blank" rel="noopener noreferrer" href="https://github.com/tatt61880/RookWord/issues">不具合・要望</a>
+          </li>
+        </ul>
+      </div>
+    </footer>
+    <noscript>
+      <p>このツールを使うにはJavaScriptを有効にしてください。</p>
+    </noscript>
+  </main>
+  <dialog id="author-animation" aria-label="五十音表で「た」「つ」「と」をたどると、たっとはルーク語">
+    <button type="button" aria-label="アニメーションを閉じる"><canvas aria-hidden="true"></canvas></button>
+  </dialog>
+</body>
+
 </html>
