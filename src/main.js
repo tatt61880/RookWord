@@ -446,13 +446,30 @@
     input.focus();
   }
 
-  input.addEventListener('input', clearUndo);
-  undoButton.addEventListener('click', () => {
+  input.addEventListener('input', (event) => {
+    if (previousInput !== null && event.inputType === 'historyUndo') undoReplacement();
+    else clearUndo();
+  });
+  function undoReplacement() {
     if (previousInput === null) return;
     input.value = previousInput;
     clearUndo();
     flushUpdate();
     input.focus();
+  }
+
+  // ボタンで置き換えた直後の1回だけ、入力欄の取り消し操作でも元の文字列を復元する。
+  undoButton.addEventListener('click', undoReplacement);
+  input.addEventListener('keydown', (event) => {
+    if (previousInput === null || event.defaultPrevented || event.isComposing || event.altKey || event.shiftKey) return;
+    if (!(event.ctrlKey || event.metaKey) || event.key.toLowerCase() !== 'z') return;
+    event.preventDefault();
+    undoReplacement();
+  });
+  input.addEventListener('beforeinput', (event) => {
+    if (previousInput === null || event.inputType !== 'historyUndo' || !event.cancelable || event.defaultPrevented) return;
+    event.preventDefault();
+    undoReplacement();
   });
   document.querySelectorAll('[data-example]').forEach((button) => {
     button.addEventListener('click', () => replaceText(button.dataset.example));
