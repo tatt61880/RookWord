@@ -37,5 +37,6 @@ npm run lint
 ```
 
 `npm test` は [判定と共有URLのテスト](tests/analyze.test.js) を実行します。`npm run lint` はJavaScriptとCSSの自動修正・整形を含みます。
+`npm run lint:check` はファイルを書き換えずに検査します。GitHub Pages には、整形チェックを含む検査に合格したコミットだけを公開します。
 
 公開版のヘッダーには、配信用のHTMLを生成した日付を日本時間で表示します。日付にマウスを合わせるかタップすると、時刻も確認できます。ローカル版は `LOCAL` と表示します。
