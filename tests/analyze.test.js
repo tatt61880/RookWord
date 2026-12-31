@@ -3,8 +3,7 @@ const test = require('node:test');
 const { analyze, defaultOptions, findRookKana } = require('../src/analyze.js');
 const { getQueryParams, createShareUrl } = require('../src/analyze-url.js');
 
-const normalized = (result) =>
-  result.tokens.map((token) => token.normalized).join('');
+const normalized = (result) => result.tokens.map((token) => token.normalized).join('');
 
 test('known examples remain rook words', () => {
   for (const text of ['いあいぎり', 'かくう', 'ルークご', 'ツール']) {
@@ -17,7 +16,10 @@ test('作者名の「たっと」は標準設定でた行を縦に4マス進む'
   const result = analyze('たっと');
   assert.equal(result.matches[0].id, 'rook');
   assert.equal(normalized(result), 'たつと');
-  assert.deepEqual(result.tokens.map(({ position }) => position.y), [0, 2, 4]);
+  assert.deepEqual(
+    result.tokens.map(({ position }) => position.y),
+    [0, 2, 4],
+  );
   assert.equal(result.distance, '4');
 });
 
@@ -33,7 +35,7 @@ test('piece priority and all move geometries', () => {
     assert.deepEqual(
       analyze(text).matches.map((piece) => piece.id),
       expected,
-      text
+      text,
     );
   }
 });
@@ -83,8 +85,7 @@ test('long vowels need a supported previous character', () => {
 });
 
 test('empty and ignored whitespace do not make a word', () => {
-  for (const text of ['', ' \t\r\n　'])
-    assert.deepEqual(analyze(text).matches, []);
+  for (const text of ['', ' \t\r\n　']) assert.deepEqual(analyze(text).matches, []);
   assert.equal(analyze('あ\r\n\t 　い').tokens.length, 2);
   assert.equal(analyze('あ\tい', { ignoreSpace: false }).unknown.length, 1);
 });
@@ -119,17 +120,11 @@ test('query parser does not double-decode or crash on malformed input', () => {
 test('share URL restores exact text, all options and exclusions', () => {
   const text = 'ルーク\n100% & a=b+c # 😀';
   const options = { ...defaultOptions, arc: true, ignoreSpace: false };
-  const url = createShareUrl(
-    'https://example.com/RookWord/?stale=1#old',
-    text,
-    options,
-    'うを'
-  );
+  const url = createShareUrl('https://example.com/RookWord/?stale=1#old', text, options, 'うを');
   const parsed = getQueryParams(new URL(url).search);
   assert.equal(parsed.text, text);
   assert.equal(parsed.removed, 'うを');
-  for (const [name, value] of Object.entries(options))
-    assert.equal(parsed[name], value ? '1' : '0');
+  for (const [name, value] of Object.entries(options)) assert.equal(parsed[name], value ? '1' : '0');
   assert.equal(new URL(url).hash, '');
   assert.equal(parsed.stale, undefined);
 });
