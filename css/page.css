@@ -96,15 +96,7 @@ html:has(header :focus) {
 }
 
 .author-heading {
-  display: flex;
-  align-items: center;
-  min-height: 40px;
-  padding: 0 10px;
-  margin: 0;
-  font-size: 1.125rem;
-  line-height: 1.5;
   color: #000055;
-  background-color: #e8edff;
 }
 
 footer {
@@ -119,6 +111,7 @@ footer {
   gap: 0.375em 1em;
   align-items: center;
   margin: 10px 1em;
+  font-size: 1rem;
   overflow-wrap: anywhere;
 }
 

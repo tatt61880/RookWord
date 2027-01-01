@@ -32,8 +32,12 @@ h3 {
 }
 
 h2 {
-  padding: 6px 8px;
-  font-size: 18px;
+  display: grid;
+  align-items: center;
+  min-height: 40px;
+  padding: 0 10px;
+  font-size: 1.125rem;
+  line-height: 1.5;
   background-color: #e8edff;
 }
 
